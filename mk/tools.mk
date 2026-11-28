@@ -82,6 +82,8 @@ qemu-gdb: $(QEMU_DEPS)
 # GDB is auto-detected (gdb-multiarch, riscv64-elf-gdb, gdb); BIN, if an ELF,
 # provides the symbols.
 gdb:
+	@test -n '$(GDB)' || { echo 'No gdb with RISC-V support. Install gdb-multiarch (Ubuntu),'; \
+	    echo 'gdb (Fedora) or riscv64-elf-gdb (Arch), or set GDB=<path>.'; exit 1; }
 	$(GDB) -q -ex 'set architecture riscv:rv32' \
 	    $(if $(filter-out %.txt %.TXT,$(BIN)),$(BIN)) -ex 'target remote :1234'
 

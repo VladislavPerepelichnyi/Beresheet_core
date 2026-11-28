@@ -70,9 +70,11 @@ DTC       := dtc
 QEMU      := qemu-system-riscv32
 LOADER    := openFPGALoader
 
-GDB_CANDIDATES := gdb-multiarch riscv64-elf-gdb riscv64-unknown-elf-gdb gdb
-GDB ?= $(firstword $(foreach g,$(GDB_CANDIDATES),\
-           $(if $(shell command -v $(g) 2>/dev/null),$(g))) gdb-multiarch)
+# A gdb that can debug RV32. The host's plain gdb qualifies only if it was built
+# with RISC-V support (Fedora's is; Ubuntu's is x86 only). Evaluated on use.
+GDB_CANDIDATES := gdb-multiarch riscv64-elf-gdb riscv64-unknown-elf-gdb riscv64-linux-gnu-gdb
+GDB ?= $(firstword $(foreach g,$(GDB_CANDIDATES),$(if $(shell command -v $(g) 2>/dev/null),$(g))) \
+           $(if $(shell gdb -q -batch -ex 'set architecture riscv:rv32' >/dev/null 2>&1 && echo y),gdb))
 
 # Gowin. GOWIN_HOME is the IDE directory; gw_sh on PATH is used otherwise.
 GOWIN_HOME ?= $(HOME)/Electronics_tools/Gowin_EDA/IDE
